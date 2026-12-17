@@ -4,7 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const PORT = Number(process.env.PORT || 3000);
-const ROOT = path.join(__dirname, 'public');
+const ROOT = __dirname;
 const rooms = new Map();
 const SUITS = ['m', 'p', 's'];
 const NUMBERS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -477,15 +477,19 @@ async function handleApi(req, res, url) {
 }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const STATIC_FILES = new Map([
+  ['/', 'index.html'],
+  ['/index.html', 'index.html'],
+  ['/app.js', 'app.js'],
+  ['/styles.css', 'styles.css'],
+]);
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname.startsWith('/api/')) return handleApi(req, res, url);
-  const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-  const file = path.resolve(ROOT, `.${pathname}`);
-  if (!file.startsWith(ROOT + path.sep) && file !== path.join(ROOT, 'index.html')) {
-    res.writeHead(403); return res.end('Forbidden');
-  }
+  const relativePath = STATIC_FILES.get(url.pathname);
+  if (!relativePath) { res.writeHead(404); return res.end('Not found'); }
+  const file = path.join(ROOT, relativePath);
   fs.readFile(file, (error, data) => {
     if (error) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
