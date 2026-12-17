@@ -1,0 +1,12 @@
+{
+  "name": "qingwa-mahjong",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A lightweight multiplayer 16-tile mahjong room",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
